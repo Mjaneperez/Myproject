@@ -1,142 +1,23 @@
 import React, { useState } from 'react';
 
-const LandingPage: React.FC<{ onGetStarted: () => void }> = ({ onGetStarted }) => (
-  <div
-    style={{
-      backgroundImage:
-        "url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD3KA1RzfaT2hBFT4mI7PyWGvXrDxf_4Lii7Ri_Gcson4sbpKostg03VvojCho1JkLVZI&usqp=CAU')",
-      backgroundSize: 'cover',
-      backgroundPosition: 'center',
-      height: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      textAlign: 'center',
-      padding: '20px',
-    }}
-  >
-    <div
-      style={{
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        padding: '40px',
-        borderRadius: '10px',
-        maxWidth: '600px',
-        color: 'white',
-      }}
-    >
-      <h1 style={{ fontSize: '2.5em', marginBottom: '20px', color: '#FFD700' }}>BudgetEase Solutions</h1>
-      <p style={{ fontSize: '1.2em', marginBottom: '30px' }}>
-        Welcome to BudgetEase Solutions, your trusted partner in simplifying budget management and financial solutions.
-      </p>
-      <button
-        style={{
-          padding: '12px 24px',
-          fontSize: '1em',
-          border: 'none',
-          borderRadius: '5px',
-          backgroundColor: '#FF6347',
-          cursor: 'pointer',
-          fontWeight: 'bold',
-          color: 'white',
-          boxShadow: '0 4px 8px rgba(0,0,0,0.2)',
-        }}
-        onClick={onGetStarted}
-      >
-        Get Started
-      </button>
-    </div>
-  </div>
-);
-
-const Header: React.FC = () => (
-  <h2 style={{ textAlign: 'center', color: '#4B0082', fontFamily: 'Arial, sans-serif' }}>Conference Expense Planner</h2>
-);
-
-const Welcome: React.FC<{ onGetStarted: () => void }> = ({ onGetStarted }) => (
-  <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-    <p>Welcome to the Conference Expense Planner!</p>
-    <button
-      onClick={onGetStarted}
-      style={{
-        backgroundColor: '#00CED1',
-        padding: '10px 20px',
-        border: 'none',
-        borderRadius: '5px',
-        cursor: 'pointer',
-        color: 'white',
-        fontWeight: 'bold',
-        boxShadow: '0 4px 6px rgba(0,0,0,0.2)',
-      }}
-    >
-      Get Started
-    </button>
-  </div>
-);
-
-const Summary: React.FC<{ totalCost: number }> = ({ totalCost }) => (
-  <div
-    style={{
-      textAlign: 'center',
-      marginTop: '20px',
-      padding: '10px',
-      backgroundColor: '#E6E6FA',
-      borderRadius: '8px',
-    }}
-  >
-    <h3 style={{ color: '#4B0082' }}>Summary</h3>
-    <p style={{ fontSize: '1.2em' }}>Total Estimated Cost: ${totalCost.toLocaleString()}</p>
-  </div>
-);
-
-const ConferenceHeader: React.FC<{ onShowDetails: () => void }> = ({ onShowDetails }) => (
-  <div
-    style={{
-      display: 'flex',
-      alignItems: 'center',
-      backgroundColor: '#6A5ACD',
-      padding: '10px 20px',
-      color: 'white',
-      boxShadow: '0 4px 6px rgba(0,0,0,0.1)',
-      marginBottom: '20px',
-    }}
-  >
-    <div style={{ flex: 2, fontWeight: 'bold', color: '#FFE4B5' }}>Venue</div>
-    <div style={{ flex: 2, fontWeight: 'bold', color: '#FFE4B5' }}>Add-ons</div>
-    <div style={{ flex: 2, fontWeight: 'bold', color: '#FFE4B5' }}>Meals</div>
-    <div style={{ marginLeft: 'auto' }}>
-      <button
-        style={{
-          backgroundColor: '#32CD32',
-          border: 'none',
-          padding: '8px 16px',
-          borderRadius: '4px',
-          fontWeight: 'bold',
-          cursor: 'pointer',
-          color: 'white',
-          boxShadow: '0 2px 4px rgba(0,0,0,0.2)',
-        }}
-        onClick={onShowDetails}
-      >
-        Show Details
-      </button>
-    </div>
-  </div>
-);
-
-const App: React.FC = () => {
-  const [currentPage, setCurrentPage] = useState<'landing' | 'welcome' | 'product' | 'summary'>('landing');
-
-  // State for modal control
+const App = () => {
+  // Stage state
+  const [stage, setStage] = useState<'landing' | 'product'>('landing');
   const [showDetails, setShowDetails] = useState(false);
+  
+  // Selected data states
   const [detailsData, setDetailsData] = useState<any[]>([]);
-  const [detailsTotal, setDetailsTotal] = useState<number>(0);
-
-  // Sample data options
+  const [detailsTotal, setDetailsTotal] = useState(0);
+  const [totalCost, setTotalCost] = useState<number | null>(null);
+  const [currentSection, setCurrentSection] = useState<'venue' | 'addons' | 'meals' | null>('venue');
+  const [numPeople, setNumPeople] = useState(30);
+  
+  // Sample options
   const venueOptions = [
     { name: 'Conference Room (Capacity 15)', price: 1500, image: 'https://i.pinimg.com/1200x/c6/35/69/c63569e31640b541e1ef41c94f76e007.jpg' },
     { name: 'Auditorium Hall (Capacity 200)', price: 5500, image: 'https://www.wbdg.org/images/auditorium_05.jpg' },
     { name: 'Presentation Room (Capacity 50)', price: 3500, image: 'https://www.property.mq.edu.au/__data/assets/image/0007/365029/Senate_room_crop.jpg' },
-    { name: 'Large Meeting Room (Capacity 100)', price: 5000, image: 'https://aicc.tokyo/facility/401/img/img_01.jpg' },
+    { name: 'Large Meeting Room (Capacity 100)', price: 5000, image: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9cToCk8q3GQQboEOPleY4fQXPwdc4dIcfFg&s' },
     { name: 'Small Meeting Room (Capacity 5)', price: 800, image: 'https://hb-strapi-media.imgix.net/soho_square_soho_meeting_rooms_1_fe824c5153.jpeg?auto=format&sharp=20&con=15&fit=crop&w=1399.68&h=960' },
   ];
 
@@ -163,32 +44,36 @@ const App: React.FC = () => {
     'Large Meeting Room (Capacity 100)': 0,
     'Small Meeting Room (Capacity 5)': 0,
   });
-
-  const [addOnsCount, setAddOnsCount] = useState<{ [name: string]: number }>({
-    'Projector': 0,
-    'Speaker': 0,
-    'Microphone': 0,
-    'Whiteboard': 0,
-    'Signage': 0,
-  });
-
+  const [addOnsCount, setAddOnsCount] = useState<{ [name: string]: number }>({});
   const [selectedAddOns, setSelectedAddOns] = useState<{ [name: string]: boolean }>({});
   const [selectedMeals, setSelectedMeals] = useState<{ [name: string]: boolean }>({});
-  const [numPeople, setNumPeople] = useState<number>(30);
-  const [totalCost, setTotalCost] = useState<number | null>(null);
 
+  // State for highlighting selections
+  const [selectedVenue, setSelectedVenue] = useState<string | null>(null);
+  const [selectedAddOn, setSelectedAddOn] = useState<string | null>(null);
+  const [selectedMeal, setSelectedMeal] = useState<string | null>(null);
+
+  // Handler for category buttons
+  const handleCategorySelect = (category: 'venue' | 'addons' | 'meals') => {
+    setCurrentSection(category);
+  };
+
+  // Calculate total
   const handleCalculate = () => {
     let total = 0;
+    // Venue
     Object.entries(roomCounts).forEach(([name, count]) => {
       const venue = venueOptions.find((v) => v.name === name);
       if (venue && count > 0) total += venue.price * count;
     });
+    // Add-ons
     Object.entries(addOnsCount).forEach(([name, count]) => {
       if (count > 0) {
-        const a = addOnsOptions.find((a) => a.name === name);
-        if (a) total += a.price * count;
+        const addOn = addOnsOptions.find((a) => a.name === name);
+        if (addOn) total += addOn.price * count;
       }
     });
+    // Meals
     Object.entries(selectedMeals).forEach(([name, selected]) => {
       if (selected) {
         const meal = mealsOptions.find((m) => m.name === name);
@@ -198,10 +83,11 @@ const App: React.FC = () => {
     setTotalCost(total);
   };
 
+  // Generate details
   const handleShowDetails = () => {
     const data: any[] = [];
 
-    // Venues
+    // Venue
     Object.entries(roomCounts).forEach(([name, count]) => {
       if (count > 0) {
         const venue = venueOptions.find((v) => v.name === name);
@@ -215,7 +101,6 @@ const App: React.FC = () => {
         }
       }
     });
-
     // Add-ons
     Object.entries(addOnsCount).forEach(([name, count]) => {
       if (count > 0) {
@@ -230,7 +115,6 @@ const App: React.FC = () => {
         }
       }
     });
-
     // Meals
     Object.entries(selectedMeals).forEach(([name, selected]) => {
       if (selected) {
@@ -245,71 +129,269 @@ const App: React.FC = () => {
         }
       }
     });
-
+    console.log('Details data:', data);
     const totalSum = data.reduce((sum, item) => sum + item.subtotal, 0);
-
     setDetailsData(data);
     setDetailsTotal(totalSum);
     setShowDetails(true);
   };
 
   return (
-    <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '20px', fontFamily: 'Arial, sans-serif' }}>
-      <Header />
-
-      {currentPage === 'landing' && (
-        <LandingPage onGetStarted={() => setCurrentPage('product')} />
-      )}
-
-      {currentPage === 'welcome' && (
-        <Welcome onGetStarted={() => setCurrentPage('product')} />
-      )}
-
-      {currentPage === 'product' && (
-        <>
-          {/* Header with show details button */}
-          <ConferenceHeader onShowDetails={handleShowDetails} />
-
-          {/* Venue Room Selection */}
-          <div style={{ marginBottom: '40px' }}>
-            {/* Section Header */}
-            <div
+    <div style={{ maxWidth: '1600px', margin: '0 auto', padding: '40px', fontFamily: 'Arial, sans-serif' }}>
+      {stage === 'landing' && (
+        <div
+          style={{
+            backgroundImage:
+              "url('https://d1csarkz8obe9u.cloudfront.net/posterpreviews/natural-zoom-meeting-background-design-template-9e1a80612206f1fc938dbb36e680ece1_screen.jpg?ts=1698302538')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+            height: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            textAlign: 'center',
+            padding: '40px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'rgba(26, 126, 51, 0.5)',
+              padding: '40px',
+              borderRadius: '10px',
+              maxWidth: '600px',
+              color: 'white',
+            }}
+          >
+            <h1 style={{ fontSize: '2.5em', marginBottom: '20px', color: '#FFD700' }}>Conference Expense Planner</h1>
+            <p style={{ fontSize: '1.2em', marginBottom: '30px' }}>
+              Welcome to BudgetEase Solutions, your trusted partner in simplifying budget management and financial solutions.
+            </p>
+            <button
               style={{
-                backgroundColor: '#007BFF',
-                padding: '10px',
-                borderRadius: '8px',
-                textAlign: 'center',
-                marginBottom: '10px',
+                padding: '12px 24px',
+                fontSize: '1em',
+                border: 'none',
+                borderRadius: '5px',
+                backgroundColor: '#FF6347',
+                cursor: 'pointer',
+                fontWeight: 'bold',
+                color: 'white',
               }}
+              onClick={() => setStage('product')}
             >
-              <h3 style={{ margin: 0, color: 'white' }}>Venue Room Selection</h3>
+              Get Started
+            </button>
+          </div>
+        </div>
+      )}
+
+      {stage === 'product' && (
+        <>
+         
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              backgroundColor: '#6A5ACD',
+              padding: '10px 20px',
+            }}
+          >
+            
+            <div style={{ fontSize: '1.8em', fontWeight: 'bold', color: '#fce304ff' }}>Conference Expense Planner</div>
+            
+            <div style={{ display: 'flex', gap: '15px' }}>
+              <button
+                onClick={() => handleCategorySelect('venue')}
+                style={{
+                  background: currentSection === 'venue' ? '#fff' : 'transparent',
+                  color: 'black',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Venue
+              </button>
+              <button
+                onClick={() => handleCategorySelect('addons')}
+                style={{
+                  background: currentSection === 'addons' ? '#fff' : 'transparent',
+                  color: 'black',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Add-ons
+              </button>
+              <button
+                onClick={() => handleCategorySelect('meals')}
+                style={{
+                  background: currentSection === 'meals' ? '#fff' : 'transparent',
+                  color: 'black',
+                  border: 'none',
+                  cursor: 'pointer',
+                  fontWeight: 'bold',
+                }}
+              >
+                Meals
+              </button>
             </div>
-            {/* Venue options */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-              {Object.entries(roomCounts).map(([name, count]) => {
-                const venue = venueOptions.find((v) => v.name === name);
-                return (
-                  <div
-                    key={name}
-                    style={{
-                      margin: '10px',
-                      border: '2px solid #4B0082',
-                      borderRadius: '8px',
-                      overflow: 'hidden',
-                      width: '220px',
-                      backgroundColor: '#79f3a1ff',
-                    }}
-                  >
-                    <img src={venue?.image} alt={name} style={{ width: '100%', height: 'auto' }} />
-                    <div style={{ padding: '10px', textAlign: 'center' }}>
-                      <p style={{ margin: '5px 0', fontWeight: 'bold' }}>{name}</p>
-                      <p style={{ margin: '5px 0' }}>Price: ${venue?.price}</p>
+        
+            <button
+              style={{
+                backgroundColor: '#32CD32',
+                border: 'none',
+                padding: '8px 16px',
+                borderRadius: '4px',
+                fontWeight: 'bold',
+                cursor: 'pointer',
+                color: 'black',
+              }}
+              onClick={handleShowDetails}
+            >
+              Show Details
+            </button>
+          </div>
+
+         
+          {currentSection === 'venue' && (
+            <div style={{ marginTop: '20px', backgroundColor: '#ffe4b5', padding: '10px', borderRadius: '8px' }}>
+              <h3 style={{ textAlign: 'center' }}>Venue Room Selection</h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {Object.entries(roomCounts).map(([name, count]) => {
+                  const v = venueOptions.find((v) => v.name === name);
+                  const isSelected = selectedVenue === name;
+                  return (
+                    <div
+                      key={name}
+                      onClick={() => {
+                        setSelectedVenue(name);
+                        setRoomCounts((prev) => ({ ...prev, [name]: (prev[name] || 0) > 0 ? prev[name] : 1 })); // Optional: auto-select 1 room
+                      }}
+                      style={{
+                        margin: '20px',
+                        border: isSelected ? '3px solid red' : '2px solid #4B0082',
+                        borderRadius: '8px',
+                        overflow: 'hidden',
+                        width: '260px',
+                        backgroundColor: isSelected ? '#ffffcc' : '#79f3a1ff',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s',
+                      }}
+                    >
+                      <img src={v?.image} alt={name} style={{ width: '100%', height: 'auto' }} />
+                      <div style={{ padding: '20px', textAlign: 'center' }}>
+                        <p style={{ margin: '20px 0', fontWeight: 'bold' }}>{name}</p>
+                        <p style={{ margin: '2px 0' }}>Price: ${v?.price}</p>
+                        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRoomCounts((prev) => ({
+                                ...prev,
+                                [name]: Math.max(0, (prev[name] || 0) - 1),
+                              }));
+                              if ((roomCounts[name] || 0) <= 1) {
+                                setSelectedVenue(null);
+                              }
+                            }}
+                            style={{
+                              padding: '4px 8px',
+                              marginRight: '5px',
+                              backgroundColor: '#FF6347',
+                              color: 'white',
+                              border: 'none',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            −
+                          </button>
+                          <span style={{ minWidth: '20px', display: 'inline-block', textAlign: 'center' }}>
+                            {count}
+                          </span>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setRoomCounts((prev) => ({
+                                ...prev,
+                                [name]: (prev[name] || 0) + 1,
+                              }));
+                              setSelectedVenue(name);
+                            }}
+                            style={{
+                              padding: '4px 8px',
+                              marginLeft: '5px',
+                              backgroundColor: '#32CD32',
+                              color: 'white',
+                              border: 'none',
+                              borderRadius: '4px',
+                              cursor: 'pointer',
+                            }}
+                          >
+                            +
+                          </button>
+                        </div>
+                        <div style={{ marginTop: '5px' }}>Selected: {count}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                <strong>
+                  Rooms total: $
+                  {Object.entries(roomCounts).reduce(
+                    (sum, [name, count]) => sum + (venueOptions.find((v) => v.name === name)?.price || 0) * count,
+                    0
+                  ).toLocaleString()}
+                </strong>
+              </div>
+            </div>
+          )}
+
+          {/* Add-ons Section */}
+          {currentSection === 'addons' && (
+            <div style={{ marginBottom: '40px', backgroundColor: '#ffe4b5', padding: '10px', borderRadius: '8px' }}>
+              <h3 style={{ textAlign: 'center' }}>Add-ons</h3>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {addOnsOptions.map((addOn) => {
+                  const count = addOnsCount[addOn.name] || 0;
+                  const isSelected = selectedAddOn === addOn.name;
+                  return (
+                    <div
+                      key={addOn.name}
+                      onClick={() => {
+                        setSelectedAddOn(addOn.name);
+                        setAddOnsCount((prev) => ({
+                          ...prev,
+                          [addOn.name]: prev[addOn.name] || 0,
+                        }));
+                      }}
+                      style={{
+                        margin: '10px',
+                        border: isSelected ? '3px solid red' : '1px solid #ccc',
+                        borderRadius: '8px',
+                        width: '180px',
+                        backgroundColor: isSelected ? '#ffffcc' : '#48f0c6ff',
+                        padding: '10px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s',
+                      }}
+                    >
+                      <img src={addOn.image} alt={addOn.name} style={{ width: '100%', height: 'auto' }} />
+                      <h4 style={{ margin: '10px 0' }}>{addOn.name}</h4>
+                      <p>Price: ${addOn.price}</p>
                       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
                         <button
-                          onClick={() => {
-                            setRoomCounts((prev) => ({
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setAddOnsCount((prev) => ({
                               ...prev,
-                              [name]: Math.max(0, (prev[name] || 0) - 1),
+                              [addOn.name]: Math.max(0, (prev[addOn.name] || 0) - 1),
                             }));
                           }}
                           style={{
@@ -328,17 +410,18 @@ const App: React.FC = () => {
                           {count}
                         </span>
                         <button
-                          onClick={() => {
-                            setRoomCounts((prev) => ({
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setAddOnsCount((prev) => ({
                               ...prev,
-                              [name]: (prev[name] || 0) + 1,
+                              [addOn.name]: (prev[addOn.name] || 0) + 1,
                             }));
                           }}
                           style={{
                             padding: '4px 8px',
                             marginLeft: '5px',
                             backgroundColor: '#32CD32',
-                            color: 'white',
+                            color: 'black',
                             border: 'none',
                             borderRadius: '4px',
                             cursor: 'pointer',
@@ -347,207 +430,102 @@ const App: React.FC = () => {
                           +
                         </button>
                       </div>
-                      <div style={{ marginTop: '5px' }}>Selected: {count}</div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                <strong>
+                  Add-ons total: $
+                  {Object.entries(addOnsCount).reduce(
+                    (sum, [name, count]) =>
+                      sum +
+                      (addOnsOptions.find((a) => a.name === name)?.price || 0) * count,
+                    0
+                  ).toLocaleString()}
+                </strong>
+              </div>
             </div>
-            {/* Total for Rooms */}
-            <div style={{ textAlign: 'center', marginTop: '10px' }}>
-              <strong>
-                Rooms total: $
-                {Object.entries(roomCounts).reduce((sum, [name, count]) => {
-                  const venue = venueOptions.find((v) => v.name === name);
-                  return sum + (venue?.price || 0) * count;
-                }, 0).toLocaleString()}
-              </strong>
-            </div>
-          </div>
+          )}
 
-          {/* Add-ons */}
-          <div style={{ marginBottom: '40px' }}>
-            {/* Section Header */}
-            <div
-              style={{
-                backgroundColor: '#007BFF',
-                padding: '10px',
-                borderRadius: '8px',
-                textAlign: 'center',
-                marginBottom: '10px',
-              }}
-            >
-              <h3 style={{ margin: 0, color: 'white' }}>Add-ons</h3>
-            </div>
-            {/* Add-ons options */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-              {addOnsOptions.map((addOn) => {
-                const count = addOnsCount[addOn.name] || 0;
-                const checked = !!(selectedAddOns[addOn.name]);
-                return (
-                  <div
-                    key={addOn.name}
-                    style={{
-                      margin: '10px',
-                      border: '1px solid #ccc',
-                      borderRadius: '8px',
-                      width: '180px',
-                      backgroundColor: '#48f0c6ff',
-                      padding: '10px',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <img src={addOn.image} alt={addOn.name} style={{ width: '100%', height: 'auto' }} />
-                    <h4 style={{ margin: '10px 0' }}>{addOn.name}</h4>
-                    <p>Price: ${addOn.price}</p>
-                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
-                      <button
-                        onClick={() => {
-                          setAddOnsCount((prev) => ({
-                            ...prev,
-                            [addOn.name]: Math.max(0, (prev[addOn.name] || 0) - 1),
-                          }));
-                          setSelectedAddOns((prev) => ({ ...prev, [addOn.name]: false }));
-                        }}
-                        style={{
-                          padding: '4px 8px',
-                          marginRight: '5px',
-                          backgroundColor: '#FF6347',
-                          color: 'white',
-                          border: 'none',
-                          borderRadius: '4px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        −
-                      </button>
-                      <span style={{ minWidth: '20px', display: 'inline-block', textAlign: 'center' }}>
-                        {count}
-                      </span>
-                      <button
-                        onClick={() => {
-                          setAddOnsCount((prev) => ({
-                            ...prev,
-                            [addOn.name]: (prev[addOn.name] || 0) + 1,
-                          }));
-                          setSelectedAddOns((prev) => ({ ...prev, [addOn.name]: true }));
-                        }}
-                        style={{
-                          padding: '4px 8px',
-                          marginLeft: '5px',
-                          backgroundColor: '#32CD32',
-                          color: 'white',
-                          border: 'none',
-                          borderRadius: '4px',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        +
-                      </button>
+         
+          {currentSection === 'meals' && (
+            <div style={{ marginBottom: '40px', backgroundColor: '#ffe4b5', padding: '10px', borderRadius: '8px' }}>
+              <h3 style={{ textAlign: 'center' }}>Meals</h3>
+              <div style={{ textAlign: 'center', marginBottom: '10px' }}>
+                <label>
+                  Number of People:{' '}
+                  <input
+                    type="number"
+                    min={1}
+                    value={numPeople}
+                    onChange={(e) => setNumPeople(parseInt(e.target.value, 10))}
+                    style={{ width: '60px', padding: '5px', marginLeft: '10px' }}
+                  />
+                </label>
+              </div>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
+                {mealsOptions.map((meal) => {
+                  const isChecked = !!selectedMeals[meal.name];
+                  const isSelected = selectedMeal === meal.name;
+                  return (
+                    <div
+                      key={meal.name}
+                      onClick={() => {
+                        setSelectedMeal(meal.name);
+                        setSelectedAddOn(null); // Optional: unselect add-on when meal selected
+                        setSelectedVenue(null); // Optional: unselect venue when meal selected
+                      }}
+                      style={{
+                        margin: '20px',
+                        border: isSelected ? '3px solid red' : '1px solid #ccc',
+                        borderRadius: '8px',
+                        width: '200px',
+                        backgroundColor: isSelected ? '#ffffcc' : '#72e9cbff',
+                        padding: '10px',
+                        textAlign: 'center',
+                        cursor: 'pointer',
+                        transition: 'all 0.3s',
+                      }}
+                    >
+                      <img src={meal.image} alt={meal.name} style={{ width: '100%', height: 'auto' }} />
+                      <h4 style={{ margin: '10px 0' }}>{meal.name}</h4>
+                      <p>Price per person: ${meal.price}</p>
+                      <div style={{ marginTop: '10px' }}>
+                        <input
+                          type="checkbox"
+                          checked={isChecked}
+                          onChange={(e) => {
+                            setSelectedMeals((prev) => ({
+                              ...prev,
+                              [meal.name]: e.target.checked,
+                            }));
+                          }}
+                        />{' '}
+                        Selected
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
+              <div style={{ textAlign: 'center', marginTop: '10px' }}>
+                <strong>
+                  Meals total: $
+                  {Object.entries(selectedMeals).reduce((sum, [name, selected]) => {
+                    if (selected) {
+                      const meal = mealsOptions.find((m) => m.name === name);
+                      return sum + (meal?.price || 0) * numPeople;
+                    }
+                    return sum;
+                  }, 0).toLocaleString()}
+                </strong>
+              </div>
             </div>
-            {/* Total for Add-ons */}
-            <div style={{ textAlign: 'center', marginTop: '10px' }}>
-              <strong>
-                Add-ons total: $
-                {Object.entries(addOnsCount).reduce((sum, [name, count]) => {
-                  const addOn = addOnsOptions.find((a) => a.name === name);
-                  return sum + (addOn?.price || 0) * count;
-                }, 0).toLocaleString()}
-              </strong>
-            </div>
-          </div>
+          )}
 
-          {/* Meals */}
-          <div style={{ marginBottom: '40px' }}>
-            {/* Section Header */}
-            <div
-              style={{
-                backgroundColor: '#007BFF',
-                padding: '10px',
-                borderRadius: '8px',
-                textAlign: 'center',
-                marginBottom: '10px',
-              }}
-            >
-              <h3 style={{ margin: 0, color: 'white' }}>Meals</h3>
-            </div>
-              {/* Number of People */}
-              <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-            <label>
-              Number of People:{' '}
-              <input
-                type="number"
-                min={1}
-                value={numPeople}
-                onChange={(e) => setNumPeople(parseInt(e.target.value, 10))}
-                style={{ width: '60px', padding: '5px', marginLeft: '10px' }}
-              />
-            </label>
-          </div>
-
-            {/* Meals options */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center' }}>
-              {mealsOptions.map((meal) => {
-                const isSelected = !!selectedMeals[meal.name];
-                return (
-                  <div
-                    key={meal.name}
-                    style={{
-                      margin: '10px',
-                      border: '1px solid #ccc',
-                      borderRadius: '8px',
-                      width: '180px',
-                      backgroundColor: '#72e9cbff',
-                      padding: '10px',
-                      textAlign: 'center',
-                    }}
-                  >
-                    <img src={meal.image} alt={meal.name} style={{ width: '100%', height: 'auto' }} />
-                    <h4 style={{ margin: '10px 0' }}>{meal.name}</h4>
-                    <p>Price per person: ${meal.price}</p>
-                    <div style={{ marginTop: '10px' }}>
-                      <input
-                        type="checkbox"
-                        checked={isSelected}
-                        onChange={(e) => {
-                          setSelectedMeals((prev) => ({
-                            ...prev,
-                            [meal.name]: e.target.checked,
-                          }));
-                        }}
-                      />{' '}
-                      Selected
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {/* Total for Meals */}
-            <div style={{ textAlign: 'center', marginTop: '10px' }}>
-              <strong>
-                Meals total: $
-                {Object.entries(selectedMeals).reduce((sum, [name, selected]) => {
-                  if (selected) {
-                    const meal = mealsOptions.find((m) => m.name === name);
-                    return sum + (meal?.price || 0) * numPeople;
-                  }
-                  return sum;
-                }, 0).toLocaleString()}
-              </strong>
-            </div>
-          </div>
-
-
-          {/* Calculate Button */}
-          <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <div style={{ textAlign: 'center', marginTop: '20px' }}>
             <button
-              onClick={() => {
-                handleCalculate();
-              }}
+              onClick={handleCalculate}
               style={{
                 backgroundColor: '#FF69B4',
                 color: 'white',
@@ -563,7 +541,7 @@ const App: React.FC = () => {
             </button>
           </div>
 
-          {/* Total Cost Display */}
+          {/* Display total */}
           {totalCost !== null && (
             <div style={{ textAlign: 'center', marginTop: '20px', fontSize: '1.3em', color: '#FF1493' }}>
               <strong>Total Cost: ${totalCost.toLocaleString()}</strong>
@@ -598,7 +576,6 @@ const App: React.FC = () => {
                 }}
               >
                 <h2 style={{ textAlign: 'center', color: '#4B0082' }}>Details</h2>
-                {/* Data table */}
                 <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
@@ -609,20 +586,26 @@ const App: React.FC = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {detailsData.map((item, index) => (
-                      <tr key={index}>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.type}</td>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>${item.unitCost}</td>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.quantity}</td>
-                        <td style={{ border: '1px solid #ccc', padding: '8px' }}>${item.subtotal}</td>
+                    {detailsData.length > 0 ? (
+                      detailsData.map((item, index) => (
+                        <tr key={index}>
+                          <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.type}</td>
+                          <td style={{ border: '1px solid #ccc', padding: '8px' }}>${item.unitCost}</td>
+                          <td style={{ border: '1px solid #ccc', padding: '8px' }}>{item.quantity}</td>
+                          <td style={{ border: '1px solid #ccc', padding: '8px' }}>${item.subtotal}</td>
+                        </tr>
+                      ))
+                    ) : (
+                      <tr>
+                        <td colSpan={4} style={{ textAlign: 'center', padding: '8px' }}>No details available</td>
                       </tr>
-                    ))}
+                    )}
                   </tbody>
                 </table>
-                <h3 style={{ textAlign: 'right', marginTop: '10px', color: '#4B0082' }}>Total: ${detailsTotal.toLocaleString()}</h3>
-                {/* Buttons: Close and Back to Edit */}
-                <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center', gap: '10px' }}>
-                  {/* Close Button */}
+                <h3 style={{ textAlign: 'right', marginTop: '10px', color: '#4B0082' }}>
+                  Total: ${detailsTotal.toLocaleString()}
+                </h3>
+                <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'center' }}>
                   <button
                     onClick={() => setShowDetails(false)}
                     style={{
@@ -635,23 +618,6 @@ const App: React.FC = () => {
                     }}
                   >
                     Close
-                  </button>
-                  {/* Back to Edit Button */}
-                  <button
-                    onClick={() => {
-                      setShowDetails(false);
-                      // Additional logic can be added here if needed
-                    }}
-                    style={{
-                      backgroundColor: '#4682B4',
-                      color: 'white',
-                      padding: '8px 16px',
-                      border: 'none',
-                      borderRadius: '4px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    Back to Edit
                   </button>
                 </div>
               </div>

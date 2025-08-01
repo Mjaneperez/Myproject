@@ -1,91 +1,45 @@
+/* app.css */
+
+/* Reset some default margins and paddings */
 body {
   margin: 0;
   padding: 0;
-  font-family: 'Arial', sans-serif;
-  background-color: #3e73e6;
-  color: #173cdf;
-}
-
-div {
   box-sizing: border-box;
+  font-family: Arial, sans-serif;
 }
 
-.main-container {
-  max-width: 1000px;
-  margin: 30px auto;
-  background-color: #0acebd;
-  padding: 30px;
-  border-radius: 10px;
-  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-}
-
-h1 {
-  color: #1d69b6;
-  text-align: center;
-  margin-bottom: 20px;
-}
-
+/* Ensure buttons have consistent font */
 button {
-  background-color: #3e73e6;
-  color: #b81414;
-  border: none;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 16px;
-  padding: 10px 20px;
-  margin-top: 20px;
-  transition: background-color 0.3s ease;
+  font-family: Arial, sans-serif;
+  font-size: 1em;
 }
 
+/* Optional: Add some hover effects for buttons */
 button:hover {
-  background-color: #3e73e6;
+  opacity: 0.9;
+  transition: opacity 0.2s ease;
 }
 
-button.reset {
-  background-color: #e74c3c;
+/* Make images responsive if needed */
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-button.reset:hover {
-  background-color: #c0392b;
+/* Optional: Style inputs */
+input[type='number'] {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  padding: 5px;
 }
 
-h3 {
-  margin-top: 20px;
-  margin-bottom: 10px;
-  color: #0a8db4d3;
+/* Scrollbar styling (optional) */
+::-webkit-scrollbar {
+  width: 8px;
 }
 
-.modal-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: #3e73e6(0,0,0,0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 999;
-}
-
-.modal-content {
-  background-color: #3e73e6;
-  padding: 20px;
-  border-radius: 8px;
-  width: 90%;
-  max-width: 400px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-
-@media (max-width: 1000px) {
-  .main-container {
-    padding: 20px;
-  }
-}
-
-.bg-cover {
-  background-image: url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTD3KA1RzfaT2hBFT4mI7PyWGvXrDxf_4Lii7Ri_Gcson4sbpKostg03VvojCho1JkLVZI&usqp=CAU');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+::-webkit-scrollbar-thumb {
+  background-color: rgba(0, 0, 0, 0.2);
+  border-radius: 4px;
 }
